@@ -11,7 +11,7 @@ let image = new Image();
 let loaded = false;
 let pixels = null;
 let ripples = [];
-let cell = 4;
+let cell = window.innerWidth <= 600 ? 4 : 6;
 let width = 0;
 let height = 0;
 let lastPointer = null;
@@ -84,7 +84,7 @@ function addRipple(x, y) {
         start: performance.now()
     });
 
-    if (ripples.length > 3) {
+    if (ripples.length > 2) {
         ripples.shift();
     }
 }
@@ -113,7 +113,7 @@ canvas.addEventListener("pointermove", event => {
             Math.hypot(
                 p.x - lastPointer.x,
                 p.y - lastPointer.y
-            ) > 22
+            ) > 35
         ) {
             addRipple(p.x, p.y);
             lastPointer = p;
