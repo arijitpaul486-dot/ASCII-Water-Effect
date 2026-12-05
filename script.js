@@ -11,7 +11,9 @@ let image = new Image();
 let loaded = false;
 let pixels = null;
 let ripples = [];
+
 let cell = window.innerWidth <= 600 ? 3 : 4;
+
 let width = 0;
 let height = 0;
 let lastPointer = null;
@@ -25,15 +27,17 @@ function resize() {
     width = rect.width;
     height = rect.height;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     source.width = Math.ceil(width);
     source.height = Math.ceil(height);
 
-    if (loaded) drawSource();
+    if (loaded) {
+        drawSource();
+    }
 }
 
 function drawSource() {
@@ -48,6 +52,8 @@ function drawSource() {
     const w = image.width * scale;
     const h = image.height * scale;
 
+    sctx.filter = "brightness(1.5)";
+
     sctx.drawImage(
         image,
         (source.width - w) / 2,
@@ -55,29 +61,60 @@ function drawSource() {
         w,
         h
     );
+
+    sctx.filter = "none";
+
     pixels = sctx.getImageData(
-        0, 0, source.width, source.height
+        0,
+        0,
+        source.width,
+        source.height
     ).data;
 }
 
+
+// IMAGE UPLOAD
+
 document.getElementById("imageUpload")
 .addEventListener("change", event => {
+
     const file = event.target.files[0];
 
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
 
     const url = URL.createObjectURL(file);
 
     image.onload = () => {
         loaded = true;
+
         resize();
+
+        ripples = [];
+
         URL.revokeObjectURL(url);
+    };
+
+    image.onerror = () => {
+        loaded = false;
+
+        URL.revokeObjectURL(url);
+
+        alert("Unable to load this image. Please try another photo.");
     };
 
     image.src = url;
 });
 
+
+// RIPPLE EFFECT
+
 function addRipple(x, y) {
+
     ripples.push({
         x: x,
         y: y,
@@ -89,7 +126,11 @@ function addRipple(x, y) {
     }
 }
 
+
+// POINTER POSITION
+
 function pointerPosition(event) {
+
     const rect = canvas.getBoundingClientRect();
 
     return {
@@ -98,14 +139,23 @@ function pointerPosition(event) {
     };
 }
 
+
+// POINTER EVENTS
+
 canvas.addEventListener("pointerdown", event => {
+
     const p = pointerPosition(event);
+
     addRipple(p.x, p.y);
+
     lastPointer = p;
 });
 
+
 canvas.addEventListener("pointermove", event => {
+
     if (event.pointerType === "mouse" || event.buttons > 0) {
+
         const p = pointerPosition(event);
 
         if (
@@ -115,21 +165,29 @@ canvas.addEventListener("pointermove", event => {
                 p.y - lastPointer.y
             ) > 35
         ) {
+
             addRipple(p.x, p.y);
+
             lastPointer = p;
         }
     }
 });
 
+
 canvas.addEventListener("pointerleave", () => {
     lastPointer = null;
 });
 
+
+// DISTORTION EFFECT
+
 function getDistortion(x, y, now) {
+
     let dx = 0;
     let dy = 0;
 
     for (const r of ripples) {
+
         const age = (now - r.start) / 1000;
 
         if (age > 4.5) continue;
@@ -138,88 +196,127 @@ function getDistortion(x, y, now) {
         const oy = y - r.y;
 
         const distance = Math.hypot(ox, oy);
+
         const radius = age * 260;
+
         const difference = distance - radius;
 
         if (Math.abs(difference) > 65) continue;
-        const fade = 1 - age / 4.5;  
+
+        const fade = 1 - age / 4.5;
+
         const wave = Math.sin(
-            (difference) * 0.105
+            difference * 0.105
         );
 
         const ring = Math.exp(
-            -(difference* difference) / 784
+            -(difference * difference) / 784
         );
 
         const force = wave * ring * fade * 12;
 
         if (distance > 0) {
-        dx += (ox / distance) * force;
-        dy += (oy / distance) * force;
+
+            dx += (ox / distance) * force;
+            dy += (oy / distance) * force;
+        }
     }
+
+    return {
+        dx,
+        dy
+    };
 }
 
-    return { dx, dy };
-}
+
+// ASCII RENDERING
 
 function render(now) {
+
     ctx.fillStyle = "black";
+
     ctx.fillRect(0, 0, width, height);
 
     if (loaded && pixels) {
+
         const cols = Math.ceil(width / cell);
-        const rows = Math.ceil(height / (cell * 1.45));
+
+        const rows = Math.ceil(
+            height / (cell * 1.45)
+        );
+
         ctx.font = `${cell * 1.35}px monospace`;
+
         ctx.textBaseline = "top";
 
         for (let row = 0; row < rows; row++) {
+
             for (let col = 0; col < cols; col++) {
+
                 const x = col * cell;
+
                 const y = row * cell * 1.45;
 
                 const distortion = getDistortion(x, y, now);
 
-                const sx = Math.max(0, Math.min(
-                    source.width - 1,
-                    Math.floor(x - distortion.dx)
-                ));
+                const sx = Math.max(
+                    0,
+                    Math.min(
+                        source.width - 1,
+                        Math.floor(x - distortion.dx)
+                    )
+                );
 
-                const sy = Math.max(0, Math.min(
-                    source.height - 1,
-                    Math.floor(y - distortion.dy)
-                ));
+                const sy = Math.max(
+                    0,
+                    Math.min(
+                        source.height - 1,
+                        Math.floor(y - distortion.dy)
+                    )
+                );
 
-                const index = (sy * source.width + sx) * 4;
+                const index = (
+                    sy * source.width + sx
+                ) * 4;
 
                 const r = pixels[index];
                 const g = pixels[index + 1];
                 const b = pixels[index + 2];
 
-                const brightness =
-                    (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+                const brightness = (
+                    r * 0.299 +
+                    g * 0.587 +
+                    b * 0.114
+                ) / 255;
 
                 const adjusted = Math.max(
                     0,
-                    Math.min(1, (brightness - 0.15) * 1.7)
-                ); 
-
-                const charIndex = Math.floor(
-                    brightness * (chars.length - 1)
+                    Math.min(
+                        1,
+                        (brightness - 0.15) * 1.7
+                    )
                 );
 
-                const red = r;
-                const green = g;
-                const blue = b;
+                const charIndex = Math.floor(
+                    adjusted * (chars.length - 1)
+                );
 
-                ctx.fillStyle =
-                    `rgb(${red}, ${green}, ${blue})`;
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
 
-                ctx.fillText(chars[charIndex], x, y);
+                ctx.fillText(
+                    chars[charIndex],
+                    x,
+                    y
+                );
             }
         }
+
     } else {
+
         ctx.fillStyle = "#6d9bab";
+
         ctx.font = "16px monospace";
+
         ctx.textAlign = "center";
 
         ctx.fillText(
@@ -231,6 +328,9 @@ function render(now) {
         ctx.textAlign = "left";
     }
 
+
+    // REMOVE OLD RIPPLES
+
     ripples = ripples.filter(
         r => now - r.start < 4500
     );
@@ -238,9 +338,19 @@ function render(now) {
     requestAnimationFrame(render);
 }
 
+
+// WINDOW RESIZE
+
 window.addEventListener("resize", () => {
+
+    cell = window.innerWidth <= 600 ? 3 : 4;
+
     resize();
 });
 
+
+// INITIALIZE
+
 resize();
+
 requestAnimationFrame(render);
