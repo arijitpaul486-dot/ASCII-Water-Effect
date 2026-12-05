@@ -1,0 +1,170 @@
+
+/* =========================
+   GLOBAL SETTINGS
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: #05080d;
+    color: #e6faff;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    gap: 12px;
+}
+
+/* =========================
+   HEADING
+========================= */
+
+h1 {
+    color: #bdefff;
+    font-size: clamp(24px, 4vw, 42px);
+    letter-spacing: 6px;
+    text-align: center;
+    text-shadow: 0 0 15px #1685a7;
+}
+
+p {
+    color: #86aab7;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* =========================
+   IMAGE UPLOAD
+========================= */
+
+.upload {
+    text-align: center;
+    margin: 8px 0;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #bdefff;
+    font-size: 13px;
+}
+
+/* =========================
+   FULL SCREEN CANVAS
+========================= */
+
+.frame {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
+    background: #000;
+    border: 1px solid #16465b;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 35px #087caa33;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 5px;
+}
+
+button {
+    background: #07394c;
+    color: #ffffff;
+    border: 1px solid #1685a7;
+    padding: 11px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: #09617d;
+    box-shadow: 0 0 15px #1685a7;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    color: #547987;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 5px;
+}
+
+/* =========================
+   MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 600px) {
+
+    .container {
+        padding: 8px;
+        gap: 9px;
+    }
+
+    h1 {
+        font-size: 25px;
+        letter-spacing: 4px;
+    }
+
+    p {
+        font-size: 11px;
+    }
+
+    .frame {
+        border-radius: 5px;
+    }
+
+    button {
+        padding: 9px 15px;
+        font-size: 11px;
+    }
+
+    footer {
+        font-size: 9px;
+    }
+}
