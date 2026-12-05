@@ -1,9 +1,7 @@
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-ctx.filter = "brightness(1.3) contrast(1.25)";
 ctx.drawImage(img, 0, 0, width, height);
-ctx.filter = "none";
 
 const source = document.createElement("canvas");
 const sctx = source.getContext("2d", {
