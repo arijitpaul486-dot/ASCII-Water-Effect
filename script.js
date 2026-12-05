@@ -52,7 +52,7 @@ function drawSource() {
     const w = image.width * scale;
     const h = image.height * scale;
 
-    sctx.filter = "brightness(1.5)";
+    sctx.filter = "brightness(1.3)";
 
     sctx.drawImage(
         image,
