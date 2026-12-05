@@ -1,7 +1,6 @@
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-ctx.drawImage(img, 0, 0, width, height);
 
 const source = document.createElement("canvas");
 const sctx = source.getContext("2d", {
