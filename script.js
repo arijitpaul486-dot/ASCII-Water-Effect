@@ -238,7 +238,9 @@ function render(now) {
     requestAnimationFrame(render);
 }
 
-window.addEventListener("resize", resize);
+window.addEventListener("resize", () => {
+    resize();
+});
 
 resize();
 requestAnimationFrame(render);
