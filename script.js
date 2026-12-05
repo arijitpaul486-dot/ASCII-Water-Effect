@@ -11,7 +11,7 @@ let image = new Image();
 let loaded = false;
 let pixels = null;
 let ripples = [];
-let cell = window.innerWidth <= 600 ? 4 : 3;
+let cell = window.innerWidth <= 600 ? 3 : 4;
 let width = 0;
 let height = 0;
 let lastPointer = null;
